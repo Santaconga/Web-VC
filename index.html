@@ -54,7 +54,10 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .search input::placeholder{color:#535353}
 .search:focus-within{border-color:var(--v2)}
 .hint{font-size:14px;color:var(--soft);padding:4px 16px 0}
-.rlabel{font-size:14px;color:var(--soft);letter-spacing:.07px}
+.rlabel{font-size:14px;font-weight:500;color:var(--dim);letter-spacing:.07px}
+.srch{height:100svh;min-height:520px;display:flex;flex-direction:column;background:var(--s1)}
+.srchList{flex:1;overflow-y:auto;padding:32px 16px;display:flex;flex-direction:column;gap:8px}
+.srchSheet{background:var(--s1);padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px))}
 .row.tall{gap:12px;padding-right:16px;text-align:left}
 .chip svg.s path{vector-effect:non-scaling-stroke;stroke-width:1.75px}
 .res{display:flex;flex-direction:column;gap:8px}
@@ -181,18 +184,17 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 </section>
 
 <!-- BUSCADOR: RESULTADOS -->
-<section class="screen scr2" id="s-buscar" data-route="buscar" hidden>
-  <header class="top"><a href="#inicio" aria-label="Vuelo Controlado, inicio" data-logo></a><button class="menu" data-soon>Menú <span data-i="menu"></span></button></header>
-  <div class="page" style="gap:24px">
-    <a class="back" href="#inicio"><span data-i="arrow_left"></span>Volver</a>
+<section class="screen srch" id="s-buscar" data-route="buscar" hidden>
+  <a class="recTop" href="#inicio"><span data-i="arrow_left"></span>Inicio</a>
+  <div class="srchList" id="srchList">
+    <p class="rlabel" id="rlabel" aria-live="polite"></p>
+    <div class="res" id="results"></div>
+  </div>
+  <div class="srchSheet">
     <form class="search" id="search2" role="search">
       <input id="q2" type="search" placeholder="Preguntá lo que quieras" aria-label="Preguntá lo que quieras" autocomplete="off">
       <button type="submit" aria-label="Buscar" data-i="search"></button>
     </form>
-    <div class="res">
-      <p class="rlabel" id="rlabel" aria-live="polite"></p>
-      <div class="res" id="results"></div>
-    </div>
   </div>
 </section>
 
@@ -440,6 +442,7 @@ function render(q) {
   const rs = search(q);
   lbl.textContent = rs.length ? `Preguntas más cercanas a «${q}»` : `Todavía no tenemos una pregunta para «${q}». Probá con otras palabras o mirá las categorías.`;
   box.innerHTML = rs.length ? rs.map(card).join('') : '<a class="btn" href="#inicio">Ver categorías</a>';
+  $('#srchList').scrollTop = 0;
 }
 $('#search').addEventListener('submit', e => {
   e.preventDefault();
