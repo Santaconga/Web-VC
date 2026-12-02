@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "fichas": [
+  {
+   "id": "mdma",
+   "nombre": "MDMA",
+   "frames": [
+    "data/mdma/f01-mwbigz1m.jpg",
+    "data/mdma/f02-mwbigz1m.jpg",
+    "data/mdma/f03-mwbigz1m.jpg",
+    "data/mdma/f04-mwbigz1m.jpg",
+    "data/mdma/f05-mwbigz1m.jpg",
+    "data/mdma/f06-mwbigz1m.jpg"
+   ],
+   "silueta": "data/mdma/silueta-mwbigtx5.svg",
+   "w": 1200,
+   "h": 510,
+   "pos": {
+    "x": 29.9,
+    "y": 50.3,
+    "w": 22
+   }
+  },
+  {
+   "id": "lsd",
+   "nombre": "LSD",
+   "frames": [
+    "data/lsd/f01-mwbihhgq.jpg",
+    "data/lsd/f02-mwbihhgq.jpg",
+    "data/lsd/f03-mwbihhgq.jpg",
+    "data/lsd/f04-mwbihhgq.jpg",
+    "data/lsd/f05-mwbihhgq.jpg",
+    "data/lsd/f06-mwbihhgq.jpg"
+   ],
+   "silueta": "data/lsd/silueta-mwbihbw2.svg",
+   "w": 2814,
+   "h": 3978,
+   "pos": {
+    "x": 66.2,
+    "y": 16,
+    "w": 14.2
+   }
+  },
+  {
+   "id": "cocaina",
+   "nombre": "Cocaína",
+   "frames": [
+    "data/cocaina/f01-mwbii3jm.jpg",
+    "data/cocaina/f02-mwbii3jm.jpg",
+    "data/cocaina/f03-mwbii3jm.jpg",
+    "data/cocaina/f04-mwbii3jm.jpg",
+    "data/cocaina/f05-mwbii3jm.jpg",
+    "data/cocaina/f06-mwbii3jm.jpg"
+   ],
+   "silueta": "data/cocaina/silueta-mwbihyxq.svg",
+   "w": 1200,
+   "h": 1386,
+   "pos": {
+    "x": 23.5,
+    "y": 68.2,
+    "w": 15
+   }
+  },
+  {
+   "id": "alcohol",
+   "nombre": "Alcohol",
+   "frames": [
+    "data/alcohol/f01-mwl6h3hy.jpg",
+    "data/alcohol/f02-mwl6h3hy.jpg",
+    "data/alcohol/f03-mwl6h3hy.jpg",
+    "data/alcohol/f04-mwl6h3hy.jpg",
+    "data/alcohol/f05-mwl6h3hy.jpg",
+    "data/alcohol/f06-mwl6h3hy.jpg"
+   ],
+   "silueta": "data/alcohol/silueta-mwl6gx4h.svg",
+   "w": 1200,
+   "h": 1386,
+   "pos": {
+    "x": 63.7,
+    "y": 82.1,
+    "w": 15
+   }
+  },
+  {
+   "id": "ketamina",
+   "nombre": "Ketamina",
+   "frames": [
+    "data/ketamina/f01-mwmk2v0o.jpg",
+    "data/ketamina/f02-mwmk2v0o.jpg",
+    "data/ketamina/f03-mwmk2v0o.jpg",
+    "data/ketamina/f04-mwmk2v0o.jpg",
+    "data/ketamina/f05-mwmk2v0o.jpg",
+    "data/ketamina/f06-mwmk2v0o.jpg"
+   ],
+   "silueta": "data/ketamina/silueta-mwllthnm.svg",
+   "w": 1200,
+   "h": 1582,
+   "pos": {
+    "x": 81.5,
+    "y": 26,
+    "w": 12
+   }
+  },
+  {
+   "id": "thc",
+   "nombre": "THC",
+   "frames": [
+    "data/thc/f01-mwy6oxle.jpg",
+    "data/thc/f02-mwy6oxle.jpg",
+    "data/thc/f03-mwy6oxle.jpg",
+    "data/thc/f04-mwy6oxle.jpg",
+    "data/thc/f05-mwy6oxle.jpg",
+    "data/thc/f06-mwy6oxle.jpg"
+   ],
+   "silueta": "data/thc/silueta-mwy6h1al.svg",
+   "w": 1200,
+   "h": 992,
+   "pos": {
+    "x": 54.9,
+    "y": 46.6,
+    "w": 17
+   }
+  }
+ ],
+ "exhibidor": {
+  "base": "data/exhibidor/base-mwzmagxh.jpg",
+  "w": 19112,
+  "h": 16026
+ }
+}
