@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151515">
+<meta name="description" content="Vuelo Controlado: información verificada sobre sustancias, mezclas y cuidados. Prototipo de tesis, DGF 2026.">
+<title>Vuelo Controlado Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: prototipo navegable fiel al Figma de la tesis
+   IDEA la web real de Vuelo Controlado en el celular
+   PICTURE el recorrido de cards apiladas que se deslizan
+   COLOUR #151515 / #212121 / #292929, violeta MDMA #ab59ff #d3a8ff, colores de tema
+   TYPE Museo Sans (si está instalada) con Mulish de respaldo
+   LAYOUT columna de 393px centrada; en el celular ocupa todo el ancho */
+:root{color-scheme:dark;--bg:#151515;--s1:#212121;--s2:#292929;--line:#484848;--ink:#fff;--soft:rgba(255,255,255,.8);--dim:rgba(255,255,255,.6);--v1:#ab59ff;--v2:#d3a8ff;--v3:#390073;--off:#3c3c3c}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:#0b0b0b;color:var(--ink);font:300 16px/1.5 "Museo Sans","MuseoSans","museo-sans",Mulish,system-ui,sans-serif;letter-spacing:.005em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Museo Sans Display","MuseoSansDisplay","museo-sans-display","Museo Sans",Mulish,system-ui,sans-serif;font-weight:900;line-height:1.05;letter-spacing:0}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.app{position:relative;max-width:430px;margin:0 auto;min-height:100%;background:var(--bg);overflow:hidden}
+.screen{min-height:100svh}
+.screen[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px}
+.logo{display:block;width:93px;height:32px}
+.menu{display:flex;align-items:center;gap:12px;height:40px;padding:0 8px;font-weight:700;font-size:12px;line-height:1;text-transform:uppercase;letter-spacing:.06px}
+.ic{display:block;flex:none}
+/* home */
+.hero{position:relative;height:100svh;min-height:520px;background:var(--s1);overflow:hidden;display:flex;flex-direction:column}
+.hero>svg.glow{position:absolute;inset:0;width:100%;height:100%}
+.grain{position:absolute;inset:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero>*:not(svg):not(.grain){position:relative}
+.heroBody{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.heroText{padding:48px 16px 0;text-align:center;display:flex;flex-direction:column;gap:16px}
+.heroText h1{font-size:32px}
+.heroText p{font-weight:500;color:var(--soft);letter-spacing:.08px}
+.sheet{background:var(--s1);border-radius:12px 12px 0 0;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.ask{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-weight:500;font-size:14px;width:100%}
+.ask svg{transition:transform .25s}
+.ask[aria-expanded=true] svg{transform:rotate(180deg)}
+.sugs{display:flex;flex-direction:column;gap:8px;padding:0 0 8px}
+.sugs button{font-weight:500;font-size:14px;color:var(--soft);padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--s2)}
+.sugs button.on{color:#fff;border-color:var(--v2)}
+.search{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #dfdfdf;border-radius:99px;padding:12px 16px 12px 24px}
+.search input{flex:1;border:0;outline:0;background:none;color:#151515;font-weight:500;font-size:16px;line-height:normal}
+.search input::placeholder{color:#535353}
+.search:focus-within{border-color:var(--v2)}
+.hint{font-size:14px;color:var(--soft);padding:4px 16px 0}
+.cats{background:var(--s1);padding:48px 16px;display:flex;flex-direction:column;gap:32px}
+.cats h2{font-size:26px;text-align:center}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:16px;width:100%;background:var(--s2);border:1px solid var(--line);border-radius:4px;padding:8px 16px 8px 8px}
+.row:hover,.qrow:hover{border-color:#6a6a6a}
+.row:focus-visible,.qrow:focus-visible,.sub:focus-visible,.btn:focus-visible{outline:2px solid var(--v2);outline-offset:2px}
+.chip{width:45px;height:45px;border-radius:2px;display:grid;place-items:center;flex:none}
+.row b,.qrow b{display:block;font-weight:700;letter-spacing:.08px}
+.row small{display:block;font-size:14px;letter-spacing:.07px}
+/* sustancias + lista */
+.page{padding:16px 16px 48px;display:flex;flex-direction:column;gap:48px;background:var(--s1);min-height:calc(100svh - 72px)}
+.scr2{background:var(--s1)}
+.back{display:flex;align-items:center;gap:16px;font-weight:700;letter-spacing:.08px}
+.ttl{display:flex;align-items:center;gap:8px;font-size:26px;color:var(--v2)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.sub{display:flex;flex-direction:column;gap:16px;padding:12px;background:var(--s2);border:1px solid var(--line);border-radius:4px}
+.sub .art{aspect-ratio:1;background:var(--v2);border-radius:4px;display:grid;place-items:center}
+.sub .art svg{width:46%;height:auto}
+.sub .art svg.big{width:63%}
+.sub b{display:block;font-weight:700;letter-spacing:.08px}
+.sub small{display:block;font-size:12px;letter-spacing:.06px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;background:var(--s2);border:1px solid var(--line);border-radius:4px;padding:8px 8px 8px 16px}
+/* recorrido */
+.rec{height:100svh;min-height:600px;display:flex;flex-direction:column;background:var(--bg)}
+.recTop{display:flex;align-items:center;gap:16px;padding:12px 16px;margin-top:16px;font-weight:700;letter-spacing:.08px}
+.prog{display:flex;gap:4px;padding:13px 16px}
+.prog i{flex:1;height:6px;border-radius:99px;background:var(--off);transition:background .3s}
+.prog i.done{background:var(--v1)}.prog i.now{background:var(--v2)}
+.deck{position:relative;flex:1;margin:28px auto 44px;width:min(333px,calc(100% - 60px));touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card{position:absolute;inset:0;background:var(--s1);border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.45)}
+.card.drag{transition:none}
+.card h3{font-size:26px}
+.card .lead{color:var(--soft);letter-spacing:.08px}
+.card .strong{font-weight:700;letter-spacing:.08px}
+.card .grp{display:flex;flex-direction:column;gap:16px}
+.swipe{font-weight:500;color:var(--dim);padding-top:4px}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.pill{font-weight:500;font-size:12px;letter-spacing:.06px;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.pill.a{background:var(--v1);color:#fff}.pill.b{background:var(--v2);color:var(--v3)}
+.lbl{font-weight:700;font-size:14px;letter-spacing:.07px;margin-bottom:12px}
+.note{font-size:14px;color:var(--soft);letter-spacing:.07px}
+.card .row{text-align:left}
+.card .row .chip{width:32px;height:32px}
+.card .tall .chip{width:45px;height:45px}
+.card .tall{gap:12px;padding-right:16px}
+.btn{display:flex;align-items:center;justify-content:center;height:42px;border-radius:4px;background:#fff;color:#151515;font-weight:700;font-size:14px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:#151515;font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.card,.prog i,.toast,.ask svg{transition:none}}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+
+<div class="app" id="app">
+
+<!-- HOME -->
+<section class="screen" id="s-inicio" data-route="inicio">
+  <div class="hero">
+    <svg class="glow" viewBox="0 0 393 674" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <filter id="blur" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="200"/></filter>
+        <linearGradient id="lg" x1="537.211" y1="498.214" x2="264.271" y2="1566.95" gradientUnits="userSpaceOnUse"><stop stop-color="#D6E95D"/><stop offset="1" stop-color="#72BF44"/></linearGradient>
+      </defs>
+      <g filter="url(#blur)" transform="translate(0 20)"><path d="M267.56 617.037C159.7 496.023 -51.4177 421.923 -143.494 400C-380.261 400 -169.802 1866.64 -143.494 1919.26C-117.186 1971.87 136.022 2123.14 323.463 2133C510.903 2142.87 527.346 1883.08 533.922 1491.76C540.499 1100.44 402.385 768.305 267.56 617.037Z" fill="#21821C"/></g>
+      <g filter="url(#blur)" transform="translate(0 21)"><path d="M-131.413 490.688C-144.25 484.605 -154.943 478.117 -163.225 471.906C-153.641 476.385 -142.962 482.603 -131.413 490.688C-62.689 523.251 67.4986 544.202 218.232 448.886C441.846 307.484 704.92 504.79 606.268 636.327C540.422 724.121 421.169 787.499 343.99 818.823C475.616 772.7 693.592 717.076 757.535 781.019C846.323 869.806 668.748 1369.65 820.015 1537.36C971.283 1705.07 1063.36 1935.26 964.706 1994.45C866.053 2053.64 343.193 2066.79 241.252 1340.05C167.449 813.911 -21.4379 567.671 -131.413 490.688Z" fill="url(#lg)"/></g>
+    </svg>
+    <div class="grain"></div>
+    <header class="top"><a href="#inicio" aria-label="Vuelo Controlado, inicio" data-logo></a><button class="menu" data-soon>Menú <span data-i="menu"></span></button></header>
+    <div class="heroBody">
+      <div class="heroText">
+        <h1 class="disp">Sacate todas tus dudas sobre drogas</h1>
+        <p>Preguntá lo que quieras sobre sustancias, mezclas y cuidados. Sin juicios, con información verificada.</p>
+      </div>
+      <div class="sheet">
+        <button class="ask" id="ask" aria-expanded="false" aria-controls="sugs">¿No sabés qué preguntar? <span data-i="chevron_up"></span></button>
+        <div class="sugs" id="sugs" hidden>
+          <button class="on" data-go="mdma-que-es">¿Qué es el MDMA y cuáles son sus efectos?</button>
+          <button data-soon>¿Con qué no se mezcla el MDMA?</button>
+          <button data-soon>¿Qué es un dosis test?</button>
+        </div>
+        <form class="search" id="search" role="search">
+          <input id="q" type="search" placeholder="Preguntá lo que quieras" aria-label="Preguntá lo que quieras" autocomplete="off">
+          <button type="submit" aria-label="Buscar" data-i="search"></button>
+        </form>
+        <p class="hint" id="hint" hidden></p>
+      </div>
+    </div>
+  </div>
+  <div class="cats">
+    <h2 class="disp">Conocé nuestras<br>categorías</h2>
+    <div class="list" id="catList"></div>
+  </div>
+</section>
+
+<!-- SUSTANCIAS -->
+<section class="screen scr2" id="s-sustancias" data-route="sustancias" hidden>
+  <header class="top"><a href="#inicio" aria-label="Vuelo Controlado, inicio" data-logo></a><button class="menu" data-soon>Menú <span data-i="menu"></span></button></header>
+  <div class="page">
+    <a class="back" href="#inicio"><span data-i="arrow_left"></span>Volver</a>
+    <div>
+      <h1 class="ttl disp"><span data-i="sust_header"></span>Sustancias</h1>
+      <div class="grid" id="subGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LISTA MDMA -->
+<section class="screen scr2" id="s-mdma" data-route="mdma" hidden>
+  <header class="top"><a href="#inicio" aria-label="Vuelo Controlado, inicio" data-logo></a><button class="menu" data-soon>Menú <span data-i="menu"></span></button></header>
+  <div class="page">
+    <a class="back" href="#sustancias"><span data-i="arrow_left"></span>Sustancias</a>
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <h1 class="ttl disp"><span data-i="mdma_small"></span>MDMA</h1>
+      <div class="list" id="qList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RECORRIDO -->
+<section class="screen rec" id="s-mdma-que-es" data-route="mdma-que-es" hidden>
+  <a class="recTop" href="#mdma"><span data-i="arrow_left"></span>MDMA</a>
+  <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="recorrido de cards" aria-live="polite">
+
+    <article class="card">
+      <div class="grp">
+        <h3 class="disp">¿Qué es el MDMA<br>y cuáles son sus efectos?</h3>
+        <p class="lead">Sinónimos: molly, éxtasis, pasti, md, eme.</p>
+      </div>
+      <p class="swipe">Deslizá para continuar</p>
+    </article>
+
+    <article class="card">
+      <div class="grp">
+        <h3 class="disp">El MDMA es de<br>la familia de las <span style="color:var(--v2)">anfetaminas</span></h3>
+        <p class="lead">El MDMA es la sigla de 3,4-metilendioximetanfetamina, una molécula fabricada en laboratorios.</p>
+        <p class="strong">Es un estimulante que además altera levemente la percepción.</p>
+      </div>
+      <p class="strong" style="color:var(--v2)">Principalmente circula como pastilla, cristal, polvo o cápsula.</p>
+    </article>
+
+    <article class="card">
+      <div class="grp">
+        <h3 class="disp">¿Cuáles son sus efectos?</h3>
+        <p class="lead">En el cerebro, estimula a tres mensajeros químicos: la serotonina, dopamina y noradrenalina.<br>De ahí salen sus efectos.</p>
+      </div>
+      <div class="grp" style="gap:32px">
+        <div><p class="lbl">Efectos deseados</p><div class="pills"><span class="pill a">Cercanía</span><span class="pill a">Empatía</span><span class="pill a">Euforia</span><span class="pill a">Bienestar</span></div></div>
+        <div><p class="lbl">Otros efectos</p><div class="pills"><span class="pill b">Tensión corporal</span><span class="pill b">Transpiración y calor</span><span class="pill b">Sequedad en la boca</span><span class="pill b">Mayor ritmo cardíaco</span></div></div>
+      </div>
+      <p class="note">Suele hacer efecto entre 20 a 90 minutos y sus efectos ceden a las 4 a 6 horas.</p>
+    </article>
+
+    <article class="card">
+      <div class="grp">
+        <h3 class="disp">Algunos cuidados<br>durante el consumo</h3>
+        <p class="lead">Lo mejor siempre es no mezclar,<br>ni redosificar.</p>
+      </div>
+      <div class="grp strong" style="gap:32px">
+        <p>Recordá que puede tardar 90 minutos en hacer efecto.</p>
+        <p>Tomate descansos e hidratate<br>de a sorbos, tomar agua de golpe también hace mal.</p>
+      </div>
+      <div class="grp" style="gap:12px">
+        <p class="note">Si vas a consumir una muestra que no conocés, te recomendamos leer:</p>
+        <button class="row" data-soon><span class="chip" style="background:#ffd9a8" data-i="cat_dosis"></span><b>Dosis test</b></button>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="grp" style="gap:32px">
+        <h3 class="disp">Seguí sacándote<br>tus dudas</h3>
+        <div class="list" style="gap:12px">
+          <button class="row tall" data-soon><span class="chip" style="background:var(--v2)" data-i="mdma_card"></span><span><b>¿Existe una dosis segura?</b><small style="font-size:14px">MDMA</small></span></button>
+          <button class="row tall" data-soon><span class="chip" style="background:#ffd9a8" data-i="cat_dosis"></span><span><b>¿Qué es un dosis test?</b><small style="font-size:14px">Dosis Test</small></span></button>
+          <button class="row tall" data-soon><span class="chip" style="background:#fff" data-i="share"></span><b>Compartilo con tus amigos</b></button>
+        </div>
+      </div>
+      <a class="btn" href="#inicio" data-focus-search>Buscá otra pregunta</a>
+    </article>
+
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const IC = {
+logo:`<svg class="logo" viewBox="0 0 93 32" fill="#fff" aria-hidden="true"><path d="M0 3.36559H3.3377L5.5506 10.4973C5.79671 11.2854 6.02556 12.5128 6.02556 12.5128H6.0601C6.0601 12.5128 6.28895 11.2854 6.53507 10.4973L8.78467 3.36559H12.0705L7.64259 15.8934H4.44523L0 3.36559Z"/><path d="M12.1741 6.87114H15.2138V12.1639C15.2138 13.0059 15.5485 13.3547 16.181 13.3547C17.4807 13.3547 18.096 12.2156 18.096 10.8676V6.87329H21.1358V15.8977H18.2191V15.1096C18.2191 14.8125 18.2536 14.5498 18.2536 14.5498H18.2191C17.7268 15.5123 16.602 16.1087 15.3909 16.1087C13.599 16.1087 12.1762 15.2668 12.1762 12.7259V6.87329L12.1741 6.87114Z"/><path d="M26.8246 6.66012C29.4952 6.66012 31.0064 8.5184 31.0064 11.0227C31.0064 11.3198 30.9352 11.968 30.9352 11.968H25.2248C25.4537 13.0726 26.3669 13.5808 27.3341 13.5808C28.6338 13.5808 29.8276 12.6699 29.8276 12.6699L30.9524 14.7909C30.9524 14.7909 29.4952 16.1044 27.088 16.1044C23.8561 16.1044 22.116 13.7746 22.116 11.3737C22.116 8.72727 23.9079 6.66012 26.8246 6.66012ZM27.9494 10.2346C27.9494 9.55198 27.4744 8.9383 26.7555 8.9383C25.8768 8.9383 25.4558 9.56921 25.2982 10.2346H27.9515H27.9494Z"/><path d="M31.9197 3.36559H34.9594V12.1618C34.9594 13.0209 35.117 13.3181 35.8036 13.3181C35.9979 13.3181 36.1728 13.3009 36.1728 13.3009V15.93C36.1728 15.93 35.7518 15.9817 35.2595 15.9817C33.6425 15.9817 31.9218 15.5963 31.9218 12.5644V3.36559H31.9197Z"/><path d="M41.5464 6.66012C44.4092 6.66012 46.6933 8.57008 46.6933 11.4081C46.6933 14.2461 44.4092 16.1044 41.5637 16.1044C38.7182 16.1044 36.4341 14.2289 36.4341 11.4081C36.4341 8.58731 38.7182 6.66012 41.5464 6.66012ZM41.5637 13.5808C42.6712 13.5808 43.619 12.7582 43.619 11.4081C43.619 10.058 42.6712 9.18377 41.5637 9.18377C40.4562 9.18377 39.5084 10.0429 39.5084 11.4081C39.5084 12.7733 40.4562 13.5808 41.5637 13.5808Z"/><path d="M7.30799 19.0501C10.4168 19.0501 12.0166 20.8201 12.0166 20.8201L10.5939 23.1328C10.5939 23.1328 9.18842 21.8537 7.44832 21.8537C5.04112 21.8537 3.89905 23.6237 3.89905 25.4282C3.89905 27.2326 5.12964 29.1964 7.44832 29.1964C9.34602 29.1964 10.786 27.6547 10.786 27.6547L12.3664 29.8984C12.3664 29.8984 10.5917 32 7.30583 32C3.37012 32 0.716797 29.2136 0.716797 25.4992C0.716797 21.7848 3.52772 19.0501 7.30583 19.0501H7.30799Z"/><path d="M17.7075 22.5535C20.5703 22.5535 22.8544 24.4635 22.8544 27.3015C22.8544 30.1396 20.5703 31.9979 17.7248 31.9979C14.8794 31.9979 12.5952 30.1223 12.5952 27.3015C12.5952 24.4807 14.8794 22.5535 17.7075 22.5535ZM17.7248 29.4763C18.8323 29.4763 19.7801 28.6538 19.7801 27.3037C19.7801 25.9536 18.8323 25.0793 17.7248 25.0793C16.6173 25.0793 15.6695 25.9385 15.6695 27.3037C15.6695 28.6689 16.6173 29.4763 17.7248 29.4763Z"/><path d="M23.8215 22.7646H26.7382V23.5527C26.7382 23.8498 26.7037 24.1125 26.7037 24.1125H26.7382C27.1592 23.4127 28.0206 22.5535 29.6204 22.5535C31.4469 22.5535 32.8696 23.3955 32.8696 25.9363V31.789H29.8298V26.4962C29.8298 25.6543 29.4952 25.3054 28.8281 25.3054C27.8803 25.3054 27.2996 25.8308 27.0362 26.6017C26.9131 26.9527 26.8613 27.3554 26.8613 27.7925V31.7868H23.8215V22.7624V22.7646Z"/><path d="M34.8363 25.2882H33.677V22.9217H34.9249V20.3292H37.8761V22.9217H39.7738V25.2882H37.8761V28.0573C37.8761 29.0737 38.9124 29.2136 39.4931 29.2136C39.7393 29.2136 39.8969 29.1964 39.8969 29.1964V31.8256C39.8969 31.8256 39.5622 31.8773 39.0722 31.8773C37.6321 31.8773 34.8385 31.4918 34.8385 28.46V25.2882H34.8363Z"/><path d="M41.0542 22.7646H43.9709V24.2891C43.9709 24.5862 43.9364 24.8489 43.9364 24.8489H43.9709C44.3574 23.6216 45.4994 22.6052 46.8531 22.6052C47.0279 22.6052 47.205 22.6397 47.205 22.6397V25.6177C47.205 25.6177 46.9589 25.566 46.5897 25.566C45.8686 25.566 44.692 25.7942 44.2537 27.1422C44.1479 27.4759 44.0961 27.8786 44.0961 28.3696V31.7868H41.0564V22.7624L41.0542 22.7646Z"/><path d="M52.438 22.5535C55.3007 22.5535 57.5849 24.4635 57.5849 27.3015C57.5849 30.1396 55.3008 31.9979 52.4553 31.9979C49.6098 31.9979 47.3257 30.1223 47.3257 27.3015C47.3257 24.4807 49.6098 22.5535 52.438 22.5535ZM52.4553 29.4763C53.5628 29.4763 54.5106 28.6538 54.5106 27.3037C54.5106 25.9536 53.5628 25.0793 52.4553 25.0793C51.3478 25.0793 50.4 25.9385 50.4 27.3037C50.4 28.6689 51.3478 29.4763 52.4553 29.4763Z"/><path d="M58.427 19.2612H61.4668V28.0573C61.4668 28.9165 61.6244 29.2136 62.3109 29.2136C62.503 29.2136 62.6801 29.1964 62.6801 29.1964V31.8256C62.6801 31.8256 62.2591 31.8773 61.7669 31.8773C60.1498 31.8773 58.4292 31.4918 58.4292 28.46V19.2612H58.427Z"/><path d="M68.1787 26.1646H68.3018V26.0074C68.3018 25.2538 67.721 25.0083 66.9676 25.0083C65.8255 25.0083 64.5258 25.8674 64.5258 25.8674L63.4723 23.7292C63.4723 23.7292 65.0353 22.5557 67.2677 22.5557C69.8152 22.5557 71.3437 23.9402 71.3437 26.2357V31.7911H68.5673V31.2485C68.5673 30.9514 68.6019 30.6887 68.6019 30.6887H68.5673C68.5673 30.6887 67.9002 32.0022 66.0025 32.0022C64.3164 32.0022 62.9282 30.8803 62.9282 29.0931C62.9282 26.4639 66.7754 26.1667 68.1809 26.1667L68.1787 26.1646ZM66.8423 29.6852C67.6325 29.6852 68.3363 28.8261 68.3363 28.0896V27.898H68.0557C67.0885 27.898 65.9831 28.1779 65.9831 28.9316C65.9831 29.3515 66.2465 29.6852 66.8445 29.6852H66.8423Z"/><path d="M76.3462 22.5535C78.1726 22.5535 78.7188 23.2727 78.7188 23.2727H78.7534C78.7534 23.2727 78.7361 23.0983 78.7361 22.8701V19.2612H81.7759V31.789H78.9304V31.1925C78.9304 30.9126 78.9477 30.6843 78.9477 30.6843H78.9131C78.9131 30.6843 78.1575 31.9979 76.2965 31.9979C73.8375 31.9979 72.2205 30.0707 72.2205 27.2671C72.2205 24.4635 73.9411 22.5535 76.3483 22.5535H76.3462ZM77.05 29.4936C77.9632 29.4936 78.8246 28.8282 78.8246 27.2692C78.8246 26.1818 78.2439 25.1138 77.05 25.1138C76.1022 25.1138 75.2753 25.8847 75.2753 27.2692C75.2753 28.6538 75.9964 29.4936 77.05 29.4936Z"/><path d="M87.8531 22.5535C90.7158 22.5535 92.9999 24.4635 92.9999 27.3015C92.9999 30.1396 90.7158 31.9979 87.8703 31.9979C85.0249 31.9979 82.7407 30.1223 82.7407 27.3015C82.7407 24.4807 85.0249 22.5535 87.8531 22.5535ZM87.8703 29.4763C88.9779 29.4763 89.9256 28.6538 89.9256 27.3037C89.9256 25.9536 88.9779 25.0793 87.8703 25.0793C86.7628 25.0793 85.815 25.9385 85.815 27.3037C85.815 28.6689 86.7628 29.4763 87.8703 29.4763Z"/><path d="M65.1541 12.5687C65.3527 12.4482 65.5513 12.3297 65.7499 12.2113L65.1562 12.5709L65.1541 12.5687Z"/><path d="M71.0997 13.8801C70.4348 14.5067 69.772 15.1311 69.107 15.7556C68.2327 15.0515 67.3604 14.3452 66.4861 13.6411C67.2525 13.1049 68.0211 12.5709 68.7875 12.0326C69.5582 12.6484 70.329 13.2642 71.0997 13.8801Z"/><path d="M83.004 2.79281C82.3369 3.41296 81.6719 4.03311 81.007 4.65325C80.7522 4.44223 80.4975 4.23552 80.2449 4.02449C81.0113 3.48833 81.7755 2.95431 82.542 2.4203C82.6952 2.54519 82.8485 2.66792 83.004 2.79497V2.79281Z"/><path d="M61.4688 14.7845C61.1752 14.961 60.3159 15.4821 60.0223 15.6609C59.5797 15.9279 59.0163 15.6092 59.0163 15.0902V7.22643L50.02 0H53.334C56.0456 2.17913 58.7572 4.35825 61.4688 6.53523C61.4688 10.2023 61.4688 11.0937 61.4688 14.7845Z"/><path d="M63.9214 13.3116C63.9171 10.8483 63.9106 8.38275 63.9063 5.91939C61.4516 3.94698 58.9947 1.97241 56.54 0H59.8324C62.0129 1.75278 64.1934 3.50555 66.3739 5.25617V11.8302C65.5557 12.3233 64.7396 12.8164 63.9214 13.3095V13.3116Z"/><path d="M71.2811 3.92544V8.8737C70.4607 9.36895 69.6403 9.86421 68.8199 10.3573V4.60157H68.8069C66.8984 3.07059 64.9878 1.53529 63.0771 0H66.3997C68.0276 1.3092 69.6554 2.61624 71.2832 3.92544H71.2811Z"/><path d="M76.1884 2.59686V5.91723C75.7825 6.16271 75.3745 6.40818 74.9686 6.65366L74.8024 6.75486C74.4526 6.96588 74.1029 7.17691 73.7531 7.38577V3.28161H73.7402V3.28376C72.3779 2.18989 71.0156 1.09387 69.6533 0H72.9565C74.0338 0.865621 75.1111 1.73124 76.1884 2.59686Z"/><path d="M76.1883 5.91508C75.9573 6.0572 75.7263 6.19501 75.4953 6.33497C75.3204 6.44048 75.1434 6.54599 74.9685 6.6515C75.3765 6.40603 75.7824 6.16055 76.1905 5.91508H76.1883Z"/><path d="M79.0576 6.46847C78.3905 7.08862 77.7255 7.71092 77.0584 8.33107C76.5964 7.9607 76.1366 7.59034 75.6746 7.21782C76.4388 6.6838 77.2052 6.14763 77.9695 5.61362C78.3322 5.89785 78.6949 6.18424 79.0576 6.46847Z"/><path d="M81.074 1.28982V2.96938C80.9078 3.07059 80.7437 3.16964 80.5796 3.26869C80.5191 3.3053 80.4587 3.3419 80.3983 3.37851C80.2169 3.48833 80.0377 3.59599 79.8564 3.70581C79.4483 3.95128 79.0381 4.19891 78.6301 4.44438V1.97672L78.6452 1.97241L78.6301 1.96164L76.1948 0H79.4699L81.074 1.28982Z"/><path d="M70.3333 9.44647C70.5729 9.3022 70.8104 9.15793 71.05 9.01366C70.9507 9.07395 70.8514 9.13424 70.7499 9.19454C70.6118 9.27851 70.4714 9.36249 70.3333 9.44647Z"/><path d="M71.281 8.87154C71.2422 8.89738 71.2033 8.92107 71.1644 8.9426C71.145 8.95337 71.1256 8.96629 71.1061 8.97705C71.0867 8.98782 71.0673 9.00074 71.0479 9.01151C71.1256 8.96413 71.2033 8.91676 71.281 8.86939V8.87154Z"/><path d="M75.0873 10.1657C74.4159 10.7923 73.7445 11.4167 73.073 12.0433C72.4103 11.505 71.7475 10.9667 71.0825 10.4305C71.8533 9.8922 72.624 9.35388 73.3947 8.8134C73.9582 9.26344 74.5238 9.71563 75.0873 10.1657Z"/><path d="M86.0029 0C85.7503 0.217482 85.4913 0.445731 85.2279 0.691205C84.9688 0.932373 84.7249 1.17139 84.4938 1.4061C84.4161 1.34365 84.3384 1.28121 84.2607 1.21876C84.2218 1.18646 84.183 1.15416 84.1419 1.12402C83.9347 1.24891 83.7253 1.3738 83.518 1.49869V0.620147L82.7451 0H86.0029Z"/></svg>`,
+menu:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 5H16M4 10.25H16M4 15.5H16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg>`,
+chevron_up:`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg>`,
+search:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17.5 17.5L13.8833 13.8833M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/></svg>`,
+arrow_left:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10.0001 4.16675L4.16675 10.0001L10.0001 15.8334M4.16675 10.0001H15.8334" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg>`,
+list_arrow:`<svg class="ic" width="44" height="45" viewBox="0 0 44 45" fill="none"><path d="M21.9999 28.3334L27.8333 22.5L21.9999 16.6667M27.8333 22.5L16.1666 22.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#D3A8FF"/></svg>`,
+share:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M6.84778 11.1325L12.16 14.1175M12.1522 5.8825L6.84778 8.8675M16.5 4.75C16.5 5.99264 15.4553 7 14.1667 7C12.878 7 11.8333 5.99264 11.8333 4.75C11.8333 3.50736 12.878 2.5 14.1667 2.5C15.4553 2.5 16.5 3.50736 16.5 4.75ZM7.16667 10C7.16667 11.2426 6.122 12.25 4.83333 12.25C3.54467 12.25 2.5 11.2426 2.5 10C2.5 8.75736 3.54467 7.75 4.83333 7.75C6.122 7.75 7.16667 8.75736 7.16667 10ZM16.5 15.25C16.5 16.4926 15.4553 17.5 14.1667 17.5C12.878 17.5 11.8333 16.4926 11.8333 15.25C11.8333 14.0074 12.878 13 14.1667 13C15.4553 13 16.5 14.0074 16.5 15.25Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#151515"/></svg>`,
+sust_header:`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22 17C22 19.7614 19.7614 22 17 22C14.2386 22 12 19.7614 12 17M22 17C22 14.2386 19.7614 12 17 12C14.2386 12 12 14.2386 12 17M22 17H12M3.46 10.54L10.54 3.46M12 7C12 9.76142 9.76142 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2C9.76142 2 12 4.23858 12 7Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#D3A8FF"/></svg>`,
+mdma_small:`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5.23803 4.23628L15.0195 2.15716C16.0999 1.92751 17.162 2.6172 17.3916 3.69763L20.3024 17.3917C20.532 18.4721 19.8424 19.5342 18.7619 19.7638L8.98044 21.8429C7.90001 22.0726 6.83798 21.3829 6.60833 20.3025L3.69756 6.60839C3.46791 5.52796 4.1576 4.46593 5.23803 4.23628Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#D3A8FF"/><path d="M4.21729 9.05371L17.9114 6.14295" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#D3A8FF"/><path d="M10.5 16.5C8.5 16.9 6.33333 16.3333 5.5 16L6 19.5L8.5 22L19.5 20L20.5 17.5L19.5 14C19 13.8333 17.6 13.5 16 13.5C14 13.5 13 16 10.5 16.5Z" fill="#D3A8FF"/></svg>`,
+mdma_card:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4.36511 3.53019L12.5163 1.79759C13.4167 1.60621 14.3017 2.18096 14.4931 3.08132L16.9187 14.493C17.1101 15.3934 16.5354 16.2784 15.635 16.4698L7.48378 18.2024C6.58342 18.3938 5.6984 17.819 5.50702 16.9187L3.08138 5.50695C2.89001 4.60659 3.46475 3.72157 4.36511 3.53019Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M3.51465 7.54468L14.9264 5.11904" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M8.75016 13.75C7.0835 14.0833 5.27794 13.6111 4.5835 13.3333L5.00016 16.25L7.0835 18.3333L16.2502 16.6667L17.0835 14.5833L16.2502 11.6667C15.8335 11.5278 14.6668 11.25 13.3335 11.25C11.6668 11.25 10.8335 13.3333 8.75016 13.75Z" fill="#390073"/></svg>`,
+cat_sust:`<svg class="ic" width="21.5" height="21.5" viewBox="0 0 22 22" fill="none"><path d="M20.75 15.75C20.75 18.5114 18.5114 20.75 15.75 20.75C12.9886 20.75 10.75 18.5114 10.75 15.75M20.75 15.75C20.75 12.9886 18.5114 10.75 15.75 10.75C12.9886 10.75 10.75 12.9886 10.75 15.75M20.75 15.75H10.75M2.21 9.29L9.29 2.21M10.75 5.75C10.75 8.51142 8.51142 10.75 5.75 10.75C2.98858 10.75 0.75 8.51142 0.75 5.75C0.75 2.98858 2.98858 0.75 5.75 0.75C8.51142 0.75 10.75 2.98858 10.75 5.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/></svg>`,
+cat_mezclas:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M18.3334 7.50002C18.3334 10.7217 15.7217 13.3334 12.5001 13.3334C9.27842 13.3334 6.66675 10.7217 6.66675 7.50002C6.66675 4.27836 9.27842 1.66669 12.5001 1.66669C15.7217 1.66669 18.3334 4.27836 18.3334 7.50002ZM13.3334 12.5C13.3334 15.7217 10.7217 18.3334 7.50008 18.3334C4.27842 18.3334 1.66675 15.7217 1.66675 12.5C1.66675 9.27836 4.27842 6.66669 7.50008 6.66669C10.7217 6.66669 13.3334 9.27836 13.3334 12.5Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#004405"/></svg>`,
+cat_dosis:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.0618 17.4985C16.8935 17.4985 17.576 16.8219 17.4932 15.9947C17.1458 12.5352 15.6129 9.30228 13.1544 6.84403C10.6958 4.38579 7.46289 2.85346 4.00369 2.50683C3.175 2.42395 2.5 3.10656 2.5 3.93834V15.9931C2.5 16.3928 2.65874 16.7761 2.9413 17.0587C3.22386 17.3412 3.6071 17.5 4.0067 17.5L16.0618 17.4985Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#3E2300"/></svg>`,
+cat_cuidar:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M1.66675 7.91662C1.66677 6.98929 1.94808 6.08377 2.47353 5.31967C2.99898 4.55557 3.74385 3.96883 4.60976 3.63695C5.47567 3.30507 6.42188 3.24366 7.32343 3.46082C8.22497 3.67799 9.03944 4.16352 9.65925 4.85329C9.7029 4.89996 9.75568 4.93718 9.81431 4.96262C9.87294 4.98806 9.93617 5.00119 10.0001 5.00119C10.064 5.00119 10.1272 4.98806 10.1859 4.96262C10.2445 4.93718 10.2973 4.89996 10.3409 4.85329C10.9588 4.15904 11.7734 3.66943 12.6764 3.44962C13.5795 3.22982 14.528 3.29024 15.3958 3.62285C16.2636 3.95547 17.0096 4.5445 17.5343 5.31154C18.0591 6.07858 18.3378 6.98725 18.3334 7.91662C18.3334 9.82495 17.0834 11.25 15.8334 12.5L11.2567 16.9275C11.1015 17.1058 10.91 17.249 10.6951 17.3477C10.4802 17.4464 10.2468 17.4982 10.0103 17.4997C9.77386 17.5012 9.53979 17.4523 9.32365 17.3564C9.10752 17.2605 8.91427 17.1196 8.75675 16.9433L4.16675 12.5C2.91675 11.25 1.66675 9.83329 1.66675 7.91662Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#003C50"/></svg>`,
+cat_remedios:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M14.9999 9.16663H11.6666C11.4456 9.16663 11.2336 9.25442 11.0773 9.4107C10.921 9.56698 10.8333 9.77895 10.8333 9.99996V14.1666C10.8333 14.3876 10.921 14.5996 11.0773 14.7559C11.2336 14.9122 11.4456 15 11.6666 15H14.9999M4.99992 5.83329V16.6666C4.99992 17.1087 5.17551 17.5326 5.48807 17.8451C5.80063 18.1577 6.22456 18.3333 6.66659 18.3333H13.3333C13.7753 18.3333 14.1992 18.1577 14.5118 17.8451C14.8243 17.5326 14.9999 17.1087 14.9999 16.6666V5.83329M4.16659 1.66663H15.8333C16.2935 1.66663 16.6666 2.03972 16.6666 2.49996V4.99996C16.6666 5.4602 16.2935 5.83329 15.8333 5.83329H4.16659C3.70635 5.83329 3.33325 5.4602 3.33325 4.99996V2.49996C3.33325 2.03972 3.70635 1.66663 4.16659 1.66663Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#530000"/></svg>`,
+cat_bajon:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M18.3334 11.6667V8.33333M5.00008 11.6667V8.33333M3.33341 5H13.3334C14.2539 5 15.0001 5.74619 15.0001 6.66667V13.3333C15.0001 14.2538 14.2539 15 13.3334 15H3.33341C2.41294 15 1.66675 14.2538 1.66675 13.3333V6.66667C1.66675 5.74619 2.41294 5 3.33341 5Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#00093B"/></svg>`,
+cat_repensemos:`<svg class="ic" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5.83338 2.91663C10 1.24996 11.6667 4.99996 8.33338 6.24996C1.25005 8.3333 1.66671 12.5 4.16671 13.3333C8.33338 15 11.6667 4.99996 15.8334 7.49996C18.174 8.90436 18.0164 12.2811 16.764 14.7494M16.764 14.7494C15.7869 16.675 14.1435 18.0478 12.5 17.5C8.55685 15.5284 12.4503 9.07871 16.764 14.7494ZM16.764 14.7494C17.0084 15.0708 17.2542 15.4311 17.5 15.8333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#605900"/></svg>`
+};
+const SUBS = {
+alcohol:`<svg class="big" viewBox="0 0 96 96" fill="none"><path d="M57.3423 19.6351L67.4459 25.4685" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M58.6053 20.3643L52.4803 30.9731L41.4989 35.4101C40.1739 35.8557 39.0529 36.7622 38.3401 37.9647L24.7776 61.4556C24.004 62.7954 23.7944 64.3877 24.1948 65.882C24.5953 67.3764 25.5729 68.6505 26.9127 69.4241L39.5423 76.7157C40.8821 77.4893 42.4743 77.6989 43.9687 77.2985C45.4631 76.8981 46.7372 75.9204 47.5108 74.5806L61.0733 51.0897C61.7582 49.8711 61.9828 48.447 61.7061 47.0768L60.058 35.3481L66.183 24.7393" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M33.5276 46.3002L56.2608 59.4252" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/></svg>`,
+cocaina:`<svg viewBox="0 0 70 70" fill="#390073"><path d="M10.8161 20.2004C10.5059 19.9717 10.2814 19.6376 10.2017 19.2565C10.122 18.8755 10.192 18.4809 10.3984 18.1566C10.6047 17.8323 10.9325 17.6018 11.3114 17.5127C11.6904 17.4235 12.0882 17.4853 12.4267 17.6694C13.2866 18.1376 14.1446 18.6086 15.0009 19.0823C22.7073 23.3464 30.2687 27.8382 37.6852 32.5577C45.1017 37.2773 52.3733 42.2247 59.4999 47.3999C60.2917 47.9749 61.0817 48.5527 61.87 49.1334C62.1802 49.3621 62.4046 49.6962 62.4843 50.0773C62.5641 50.4583 62.4941 50.8528 62.2877 51.1772C62.0814 51.5015 61.7536 51.732 61.3747 51.8211C60.9957 51.9103 60.5979 51.8485 60.2594 51.6643C59.3995 51.1962 58.5415 50.7252 57.6852 50.2514C49.9788 45.9874 42.4173 41.4956 35.0009 36.776C27.5844 32.0565 20.3128 27.1091 13.1862 21.9339C12.3944 21.3589 11.6043 20.7811 10.8161 20.2004Z"/><path d="M10.9549 41.3384C10.7511 41.1831 10.6044 40.9592 10.5542 40.705C10.5038 40.451 10.5529 40.1892 10.6921 39.975C10.8314 39.7608 11.0507 39.6096 11.3033 39.5525C11.556 39.4953 11.8202 39.5384 12.0449 39.6616C12.4376 39.8771 12.8294 40.094 13.2204 40.3123C16.7386 42.2772 20.1834 44.3552 23.5545 46.5465C26.9256 48.7377 30.2232 51.0421 33.4472 53.4597C33.8054 53.7284 34.1627 53.9984 34.5191 54.2698C34.7229 54.4252 34.8696 54.6491 34.9199 54.9032C34.9702 55.1573 34.9211 55.4191 34.7819 55.6333C34.6426 55.8475 34.4233 55.9987 34.1707 56.0558C33.918 56.113 33.6538 56.0698 33.4291 55.9467C33.0364 55.7312 32.6446 55.5142 32.2536 55.2959C28.7354 53.3311 25.2907 51.253 21.9195 49.0618C18.5484 46.8706 15.2508 44.5661 12.0268 42.1485C11.6686 41.8799 11.3113 41.6099 10.9549 41.3384Z"/><path d="M34.9736 16.3503C34.7659 16.1998 34.6139 15.9791 34.5579 15.7259C34.5018 15.4729 34.5451 15.2098 34.6798 14.9923C34.8144 14.7748 35.0306 14.6186 35.2821 14.556C35.5337 14.4933 35.799 14.5309 36.0263 14.6497C36.4372 14.8649 36.8471 15.0814 37.2562 15.2994C40.938 17.261 44.5488 19.3375 48.0885 21.5287C51.6282 23.72 55.0968 26.026 58.4944 28.4468C58.8719 28.7158 59.2485 28.9862 59.6243 29.258C59.832 29.4084 59.9839 29.6292 60.04 29.8823C60.0961 30.1354 60.0527 30.3985 59.9181 30.616C59.7834 30.8335 59.5673 30.9896 59.3157 31.0522C59.0642 31.1149 58.7988 31.0774 58.5715 30.9585C58.1607 30.7434 57.7507 30.5268 57.3416 30.3089C53.6598 28.3472 50.0491 26.2708 46.5094 24.0795C42.9697 21.8883 39.5011 19.5823 36.1035 17.1615C35.726 16.8925 35.3494 16.6221 34.9736 16.3503Z"/></svg>`,
+mdma:`<svg viewBox="0 0 70 70" fill="none"><path d="M15.2776 12.3557L43.8069 6.29157C46.9582 5.62175 50.0558 7.63336 50.7256 10.7846L59.2153 50.7256C59.8852 53.8769 57.8736 56.9745 54.7223 57.6443L26.193 63.7084C23.0417 64.3782 19.9441 62.3666 19.2743 59.2154L10.7846 19.2743C10.1148 16.1231 12.1264 13.0255 15.2776 12.3557Z" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M12.3005 26.4066L52.2416 17.9169" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/><path d="M30.6251 48.125C24.7917 49.2917 18.4723 47.6389 16.0417 46.6667L17.5001 56.875L24.7917 64.1667L56.8751 58.3333L59.7917 51.0417L56.8751 40.8333C55.4168 40.3472 51.3334 39.375 46.6667 39.375C40.8334 39.375 37.9167 46.6667 30.6251 48.125Z" fill="#390073"/></svg>`,
+ketamina:`<svg class="big" viewBox="0 0 96 96" fill="none" stroke="#390073" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M58.6053 20.3643L66.183 24.7393C67.578 25.5448 68.056 27.3286 67.2505 28.7236L65.063 32.5124C64.2576 33.9075 62.4738 34.3854 61.0788 33.58L53.5011 29.205C52.1061 28.3996 51.6281 26.6158 52.4335 25.2208L54.621 21.4319C55.4264 20.0369 57.2102 19.5589 58.6053 20.3643Z"/><path d="M53.5012 29.205L49.8554 35.5197"/><path d="M61.0789 33.58L57.433 39.8947"/><path d="M49.8553 35.5198L57.433 39.8948C60.223 41.5056 61.179 45.0733 59.5682 47.8633L44.9848 73.1224C43.374 75.9124 39.8064 76.8683 37.0163 75.2575L29.4386 70.8825C26.6486 69.2717 25.6926 65.7041 27.3035 62.914L41.8868 37.655C43.4976 34.8649 47.0652 33.909 49.8553 35.5198Z"/><path d="M36.0537 47.7587L53.7351 57.967"/><path d="M34.2202 50.934L51.9016 61.1423"/><path d="M32.2202 54.3981L49.9016 64.6064"/></svg>`,
+cannabis:`<svg viewBox="0 0 70 70" fill="none" stroke="#390073" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.3501 61.0165L47.8334 36.1665C49.5134 34.2761 49.195 33.1486 49.1206 30.6206C49.0462 28.0926 48.0087 25.6886 46.2203 23.9002C44.432 22.1119 42.028 21.0744 39.5 21C36.972 20.9256 35.7238 20.4865 33.8334 22.1665L8.9834 55.6498L14.3501 61.0165Z"/><path d="M21.7583 55.2417L14.7583 48.2417"/><path d="M51.7476 20.1667C56.1226 16.375 48.5392 13.4583 52.9142 8.5"/></svg>`,
+lsd:`<svg viewBox="0 0 70 70" fill="none" stroke="#390073" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M61.25 56.875L61.25 29.1667C61.25 28.0063 60.7891 26.8935 59.9686 26.0731C59.1481 25.2526 58.0353 24.7917 56.875 24.7917L42.2917 24.7917L42.2917 42.2917L24.7917 42.2917L24.7917 56.875C24.7917 58.0353 25.2526 59.1481 26.0731 59.9686C26.8935 60.7891 28.0063 61.25 29.1667 61.25L56.875 61.25C58.0353 61.25 59.1481 60.7891 59.9686 59.9686C60.7891 59.1481 61.25 58.0353 61.25 56.875Z"/><path d="M61.25 42.2917L42.2917 42.2917"/><path d="M42.2917 61.25L42.2917 42.2917"/><path d="M29.8084 24.85L24.85 9.56669L9.56669 14.525L14.525 29.8083L29.8084 24.85Z"/></svg>`
+};
+const CATS = [
+ ['Sustancias','Qué es, sus efectos y cuidados','#d3a8ff','cat_sust','sustancias'],
+ ['Mezclas','Tipos de mezclas y precauciones','#a8ffae','cat_mezclas'],
+ ['Dosis test','Cuidados para nuevos consumos','#ffd9a8','cat_dosis'],
+ ['Cuidar a otros','Cómo ayudar cuando alguien se siente mal','#a8e9ff','cat_cuidar'],
+ ['Drogas y remedios','Precauciones ante mezclas con fármacos','#ffa8a8','cat_remedios'],
+ ['El bajón','Cómo recuperarnos después del consumo','#a8b5ff','cat_bajon'],
+ ['Repensemos nuestro consumo','¿Cuál es nuestra relación con el consumo?','#fffbc2','cat_repensemos']
+];
+const SUBLIST = [
+ ['Alcohol','Sustancia depresora','alcohol'],
+ ['Cocaína','Sustancia estimulante','cocaina'],
+ ['MDMA','Sustancia estimulante<br>y alucinógena','mdma','mdma'],
+ ['Ketamina','Sustancia depresora<br>y alucinógena','ketamina'],
+ ['Cannabis','Sustancia estimulante, depresora y alucinógena','cannabis'],
+ ['LSD','Sustancia alucinógena','lsd']
+];
+const QS = [
+ ['¿Qué es y cuáles son sus efectos?','mdma-que-es'],
+ ['¿Existe una dosis segura?'],
+ ['¿Cuánto dura su efecto?'],
+ ['¿Con qué no se mezcla?'],
+ ['¿Qué riesgos hay durante el consumo?'],
+ ['¿Qué pasa después de consumir?']
+];
+const $ = s => document.querySelector(s);
+document.querySelectorAll('[data-logo]').forEach(a => a.innerHTML = IC.logo);
+$('#catList').innerHTML = CATS.map(c => `<button class="row" ${c[4] ? `data-go="${c[4]}"` : 'data-soon'}><span class="chip" style="background:${c[2]}">${IC[c[3]]}</span><span><b>${c[0]}</b><small>${c[1]}</small></span></button>`).join('');
+$('#subGrid').innerHTML = SUBLIST.map(s => `<button class="sub" ${s[3] ? `data-go="${s[3]}"` : 'data-soon'}><span class="art">${SUBS[s[2]]}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></button>`).join('');
+$('#qList').innerHTML = QS.map(q => `<button class="qrow" ${q[1] ? `data-go="${q[1]}"` : 'data-soon'}><b>${q[0]}</b>${IC.list_arrow}</button>`).join('');
+document.querySelectorAll('[data-i]').forEach(el => { if (IC[el.dataset.i]) el.insertAdjacentHTML('beforeend', IC[el.dataset.i]); });
+
+/* toast */
+const toast = $('#toast'); let tt;
+const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1800); };
+
+/* routing */
+const routes = ['inicio','sustancias','mdma','mdma-que-es'];
+let focusSearch = false;
+function show() {
+  const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  document.querySelectorAll('.screen').forEach(s => s.hidden = s.dataset.route !== r);
+  window.scrollTo(0, 0);
+  if (r === 'mdma-que-es') go(0, true);
+  if (r === 'inicio' && focusSearch) { focusSearch = false; setTimeout(() => $('#q').focus(), 50); }
+}
+window.addEventListener('hashchange', show);
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { if (moved) return; location.hash = g.dataset.go; return; }
+  const s = e.target.closest('[data-soon]'); if (s) { if (moved) return; say('Próximamente en el prototipo'); return; }
+  if (e.target.closest('[data-focus-search]')) focusSearch = true;
+});
+
+/* buscador */
+const ask = $('#ask'), sugs = $('#sugs'), hint = $('#hint');
+ask.addEventListener('click', () => { const open = ask.getAttribute('aria-expanded') !== 'true'; ask.setAttribute('aria-expanded', open); sugs.hidden = !open; });
+$('#search').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (!q) return;
+  if (/mdma|extasis|molly|pasti|\bmd\b|\beme\b/.test(q)) { hint.hidden = true; location.hash = /que es|efecto/.test(q) ? 'mdma-que-es' : 'mdma'; }
+  else { hint.textContent = 'Todavía no tenemos esa pregunta. Mirá por categoría, más abajo.'; hint.hidden = false; }
+});
+
+/* recorrido: cards apiladas */
+const deck = $('#deck'), cards = [...deck.querySelectorAll('.card')], bars = [...$('#prog').children];
+let i = 0, moved = false;
+const TILT = [[0,0],[-3.5,-4],[3,5],[-5,-3],[4.5,4]];
+function layout(dx = 0) {
+  const W = deck.clientWidth + 80;
+  cards.forEach((c, k) => {
+    const d = k - i;
+    let t, o = 1, z = 10 - Math.abs(d);
+    if (d < 0) { t = `translateX(${d === -1 && dx > 0 ? -W + dx : -W * 1.1}px) rotate(${d === -1 && dx > 0 ? -12 + dx / W * 12 : -12}deg)`; z = 20; o = d === -1 ? 1 : 0; }
+    else if (d === 0) { t = `translateX(${dx < 0 ? dx : 0}px) rotate(${dx < 0 ? dx / 18 : 0}deg)`; }
+    else { const k2 = Math.min(d, 4); t = `translate(${TILT[k][1]}px, ${k2 * 5}px) scale(${1 - k2 * .015}) rotate(${TILT[k][0]}deg)`; o = 1; }
+    c.style.transform = t; c.style.opacity = o; c.style.zIndex = z;
+    c.setAttribute('aria-hidden', d !== 0); c.inert = d !== 0;
+  });
+  bars.forEach((b, k) => { b.className = k < i ? 'done' : (k === i ? 'now' : ''); });
+}
+function go(n, instant) {
+  i = Math.max(0, Math.min(cards.length - 1, n));
+  if (instant) { cards.forEach(c => c.classList.add('drag')); layout(); requestAnimationFrame(() => cards.forEach(c => c.classList.remove('drag'))); }
+  else layout();
+}
+let sx = 0, sy = 0, dx = 0, t0 = 0, down = false, horiz = null;
+deck.addEventListener('pointerdown', e => { down = true; moved = false; horiz = null; sx = e.clientX; sy = e.clientY; dx = 0; t0 = performance.now(); });
+deck.addEventListener('pointermove', e => {
+  if (!down) return;
+  const mx = e.clientX - sx, my = e.clientY - sy;
+  if (horiz === null && Math.hypot(mx, my) > 8) { horiz = Math.abs(mx) > Math.abs(my); if (horiz) { moved = true; deck.setPointerCapture(e.pointerId); cards.forEach(c => c.classList.add('drag')); } }
+  if (!horiz) return;
+  dx = mx;
+  if (dx > 0 && i === 0) dx = dx / 4;
+  if (dx < 0 && i === cards.length - 1) dx = dx / 4;
+  layout(dx);
+});
+const end = () => {
+  if (!down) return; down = false;
+  cards.forEach(c => c.classList.remove('drag'));
+  if (horiz) {
+    const v = dx / Math.max(1, performance.now() - t0);
+    if ((dx < -80 || v < -.5) && i < cards.length - 1) i++;
+    else if ((dx > 80 || v > .5) && i > 0) i--;
+  }
+  layout();
+  setTimeout(() => moved = false, 0);
+};
+deck.addEventListener('pointerup', end);
+deck.addEventListener('pointercancel', end);
+deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+document.addEventListener('keydown', e => { if (location.hash === '#mdma-que-es' && document.activeElement === document.body) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); } });
+window.addEventListener('resize', () => layout());
+show();
+}
+</script>
+
+</body>
+</html>
