@@ -54,6 +54,10 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .search input::placeholder{color:#535353}
 .search:focus-within{border-color:var(--v2)}
 .hint{font-size:14px;color:var(--soft);padding:4px 16px 0}
+.rlabel{font-size:14px;color:var(--soft);letter-spacing:.07px}
+.row.tall{gap:12px;padding-right:16px;text-align:left}
+.chip svg.s path{vector-effect:non-scaling-stroke;stroke-width:1.75px}
+.res{display:flex;flex-direction:column;gap:8px}
 .cats{background:var(--s1);padding:48px 16px;display:flex;flex-direction:column;gap:32px}
 .cats h2{font-size:26px;text-align:center}
 .list{display:flex;flex-direction:column;gap:8px}
@@ -172,6 +176,22 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
     <div style="display:flex;flex-direction:column;gap:24px">
       <h1 class="ttl disp"><span data-i="mdma_small"></span>MDMA</h1>
       <div class="list" id="qList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSCADOR: RESULTADOS -->
+<section class="screen scr2" id="s-buscar" data-route="buscar" hidden>
+  <header class="top"><a href="#inicio" aria-label="Vuelo Controlado, inicio" data-logo></a><button class="menu" data-soon>Menú <span data-i="menu"></span></button></header>
+  <div class="page" style="gap:24px">
+    <a class="back" href="#inicio"><span data-i="arrow_left"></span>Volver</a>
+    <form class="search" id="search2" role="search">
+      <input id="q2" type="search" placeholder="Preguntá lo que quieras" aria-label="Preguntá lo que quieras" autocomplete="off">
+      <button type="submit" aria-label="Buscar" data-i="search"></button>
+    </form>
+    <div class="res">
+      <p class="rlabel" id="rlabel" aria-live="polite"></p>
+      <div class="res" id="results"></div>
     </div>
   </div>
 </section>
@@ -310,13 +330,15 @@ const toast = $('#toast'); let tt;
 const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1800); };
 
 /* routing */
-const routes = ['inicio','sustancias','mdma','mdma-que-es'];
+const routes = ['inicio','sustancias','mdma','mdma-que-es','buscar'];
+let query = '';
 let focusSearch = false;
 function show() {
   const r = routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
   document.querySelectorAll('.screen').forEach(s => s.hidden = s.dataset.route !== r);
   window.scrollTo(0, 0);
   if (r === 'mdma-que-es') go(0, true);
+  if (r === 'buscar') { $('#q2').value = query; render(query); if (!query) setTimeout(() => $('#q2').focus(), 50); }
   if (r === 'inicio' && focusSearch) { focusSearch = false; setTimeout(() => $('#q').focus(), 50); }
 }
 window.addEventListener('hashchange', show);
@@ -329,13 +351,106 @@ document.addEventListener('click', e => {
 /* buscador */
 const ask = $('#ask'), sugs = $('#sugs'), hint = $('#hint');
 ask.addEventListener('click', () => { const open = ask.getAttribute('aria-expanded') !== 'true'; ask.setAttribute('aria-expanded', open); sugs.hidden = !open; });
+/* buscador: banco de preguntas */
+const N = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,;:()«»"]/g, ' ');
+const STOP = new Set('que es el la los las de del y o u un una unos unas se me mi mis con si lo le en a al por para como cuando cuanto cuanta puedo hay sus su tu tus pasa hago esta este eso esa sobre algo tengo'.split(' '));
+const SUBQ = [
+ ['¿Qué es y cuáles son sus efectos?','que es efectos efecto sentir siente pega sensacion'],
+ ['¿Existe una dosis segura?','dosis segura cantidad tomar'],
+ ['¿Cuánto dura su efecto?','dura duracion tiempo horas'],
+ ['¿Con qué no se mezcla?','mezcla mezclar combinar combinacion'],
+ ['¿Qué riesgos hay durante el consumo?','riesgos riesgo peligro peligroso durante'],
+ ['¿Qué pasa después de consumir?','despues bajon resaca dia siguiente']
+];
+const SUBK = {
+ mdma:['MDMA','mdma molly extasis pasti pastilla pastillas md eme tusi'],
+ cocaina:['Cocaína','cocaina coca merca falopa perico'],
+ alcohol:['Alcohol','alcohol birra cerveza escabio vino fernet trago tragos'],
+ ketamina:['Ketamina','ketamina keta tusi'],
+ cannabis:['Cannabis','cannabis porro porros faso marihuana weed thc flores'],
+ lsd:['LSD','lsd acido acidos carton cartones']
+};
+const TOPQ = [
+ ['¿Qué combinaciones son las más riesgosas?',1,'mezcla mezclar combinar combinaciones riesgosas peligrosas'],
+ ['¿Qué pasa si lo mezclo con alcohol?',1,'alcohol mezclar birra escabio'],
+ ['¿Cómo se lee la tabla de combinaciones?',1,'tabla combinaciones mezclas'],
+ ['¿Energizante con alcohol o con MDMA?',1,'energizante energizantes speed alcohol mdma'],
+ ['¿Qué es un dosis test?',2,'dosis test prueba probar'],
+ ['¿Cómo se hace un dosis test?',2,'hacer dosis test prueba'],
+ ['¿Cuánto espero antes de tomar más?',2,'esperar espero redosificar volver tomar mas'],
+ ['¿Qué no me dice una dosis de prueba?',2,'dosis prueba limites'],
+ ['¿Dónde puedo analizar lo que compré en Mendoza?',2,'analizar analisis reactivo mendoza'],
+ ['¿Lo que compré es lo que creo?',2,'adulterada adulterado corte cortada compre trucha'],
+ ['¿Cómo sé si alguien está mal?',3,'mal amigo amiga senales'],
+ ['¿Qué hago si alguien se descompensa?',3,'descompensa descompensado desmayo ayuda amigo'],
+ ['¿Cuándo hay que llamar a emergencias?',3,'emergencia emergencias 911 ambulancia llamar'],
+ ['¿Qué es un golpe de calor y cómo se evita?',3,'calor golpe temperatura agua hidratacion'],
+ ['¿Cómo nos organizamos como grupo antes de salir?',3,'grupo amigos organizar salir'],
+ ['¿Qué hago si alguien tiene un mal viaje?',3,'mal viaje ansiedad panico'],
+ ['Tomo antidepresivos, ¿puedo consumir?',4,'antidepresivos antidepresivo sertralina fluoxetina remedios medicacion'],
+ ['¿Qué pasa con los ansiolíticos?',4,'ansioliticos clonazepam rivotril alplax remedios'],
+ ['¿Y si tomo medicación para el TDAH?',4,'tdah ritalina metilfenidato medicacion'],
+ ['¿Puedo mezclar remedios y drogas?',4,'remedios remedio medicamentos farmacos mezclar drogas medicacion'],
+ ['¿Con quién hablo si tomo medicación?',4,'medico hablar consultar medicacion'],
+ ['¿Por qué me siento así después?',5,'bajon despues triste sentir siento'],
+ ['¿Qué como y tomo para recuperarme?',5,'comer comida recuperar recuperarme bajon'],
+ ['¿Cuánto conviene esperar para volver a consumir?',5,'esperar volver frecuencia'],
+ ['¿Cuándo el bajón deja de ser normal?',5,'bajon normal depresion ayuda']
+];
+const words = s => N(s).split(/\s+/).filter(Boolean);
+const hit = (t, ws) => ws.some(w => w === t || (t.length >= 4 && w.startsWith(t.slice(0, Math.max(4, t.length - 3)))));
+function search(raw) {
+  const toks = words(raw).filter(t => t.length > 1 && !STOP.has(t));
+  if (!toks.length) return [];
+  const subWords = k => SUBK[k][1].split(' ');
+  const subs = Object.keys(SUBK).filter(k => subWords(k).some(w => toks.includes(w)));
+  const rest = toks.filter(t => !subs.some(k => subWords(k).includes(t)));
+  const out = [];
+  for (const k of Object.keys(SUBK)) {
+    if (subs.length && !subs.includes(k)) continue;
+    SUBQ.forEach(([q, kw], qi) => {
+      const n = rest.filter(t => hit(t, words(q + ' ' + kw))).length;
+      let s = n * 2 + (subs.includes(k) ? 1 : 0);
+      if (subs.includes(k) && rest.length && n === 0) s = .5;
+      if (s > 0) out.push({q, sub: SUBK[k][0], k, cat: 0, s, go: k === 'mdma' && qi === 0 ? 'mdma-que-es' : null});
+    });
+  }
+  for (const [q, cat, kw] of TOPQ) {
+    const ws = words(q + ' ' + kw);
+    const s = rest.filter(t => hit(t, ws)).length * 2 + subs.filter(k => subWords(k).some(w => ws.includes(w))).length;
+    if (s > 0) out.push({q, sub: CATS[cat][0], cat, s: s + (subs.length ? 0 : .5), go: null});
+  }
+  out.sort((a, b) => b.s - a.s);
+  if (subs.length) return out.slice(0, 8);
+  const seen = {};
+  return out.filter(r => r.cat !== 0 || (seen[r.q] = (seen[r.q] || 0) + 1) <= 2).slice(0, 8);
+}
+function subIcon(k) {
+  if (k === 'mdma') return IC.mdma_card;
+  return SUBS[k].replace(/^<svg( class="big")?/, m => { const z = m.includes('big') ? 30 : 22; return `<svg class="s" width="${z}" height="${z}"`; });
+}
+function card(r) {
+  const c = CATS[r.cat];
+  const icon = r.cat === 0 ? subIcon(r.k) : IC[c[3]];
+  return `<button class="row tall" ${r.go ? `data-go="${r.go}"` : 'data-soon'}><span class="chip" style="background:${c[2]}">${icon}</span><span><b>${r.q}</b><small>${r.sub}</small></span></button>`;
+}
+function render(q) {
+  const lbl = $('#rlabel'), box = $('#results');
+  if (!q) { lbl.textContent = 'Escribí tu pregunta y te mostramos las más cercanas.'; box.innerHTML = ''; return; }
+  const rs = search(q);
+  lbl.textContent = rs.length ? `Preguntas más cercanas a «${q}»` : `Todavía no tenemos una pregunta para «${q}». Probá con otras palabras o mirá las categorías.`;
+  box.innerHTML = rs.length ? rs.map(card).join('') : '<a class="btn" href="#inicio">Ver categorías</a>';
+}
 $('#search').addEventListener('submit', e => {
   e.preventDefault();
-  const q = $('#q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (!q) return;
-  if (/mdma|extasis|molly|pasti|\bmd\b|\beme\b/.test(q)) { hint.hidden = true; location.hash = /que es|efecto/.test(q) ? 'mdma-que-es' : 'mdma'; }
-  else { hint.textContent = 'Todavía no tenemos esa pregunta. Mirá por categoría, más abajo.'; hint.hidden = false; }
+  const v = $('#q').value.trim();
+  if (!v) return;
+  query = v; hint.hidden = true; $('#q').blur();
+  if (location.hash === '#buscar') show(); else location.hash = 'buscar';
 });
+$('#search2').addEventListener('submit', e => { e.preventDefault(); query = $('#q2').value.trim(); render(query); $('#q2').blur(); });
+let rt;
+$('#q2').addEventListener('input', () => { clearTimeout(rt); rt = setTimeout(() => { query = $('#q2').value.trim(); render(query); }, 300); });
 
 /* recorrido: cards apiladas */
 const deck = $('#deck'), cards = [...deck.querySelectorAll('.card')], bars = [...$('#prog').children];
