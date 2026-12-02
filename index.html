@@ -41,12 +41,14 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .heroText h1{font-size:32px}
 .heroText p{font-weight:500;color:var(--soft);letter-spacing:.08px}
 .sheet{background:var(--s1);border-radius:12px 12px 0 0;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
-.ask{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-weight:500;font-size:14px;width:100%}
+.askwrap{display:flex;flex-direction:column;gap:16px;padding:8px 16px}
+.ask{display:flex;align-items:center;justify-content:space-between;font-weight:500;font-size:14px;width:100%}
 .ask svg{transition:transform .25s}
 .ask[aria-expanded=true] svg{transform:rotate(180deg)}
-.sugs{display:flex;flex-direction:column;gap:8px;padding:0 0 8px}
-.sugs button{font-weight:500;font-size:14px;color:var(--soft);padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--s2)}
-.sugs button.on{color:#fff;border-color:var(--v2)}
+.sugs{display:flex;flex-direction:column;gap:8px}
+.sug{display:flex;align-items:center;gap:12px;width:100%;background:var(--s2);border:1px solid var(--line);border-radius:4px;padding:4px 16px 4px 4px;font-weight:700;font-size:14px;letter-spacing:.07px;line-height:1.5}
+.sug svg{display:block;flex:none;width:40px;height:40px}
+.sug:hover{border-color:#6a6a6a}
 .search{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #dfdfdf;border-radius:99px;padding:12px 16px 12px 24px}
 .search input{flex:1;border:0;outline:0;background:none;color:#151515;font-weight:500;font-size:16px;line-height:normal}
 .search input::placeholder{color:#535353}
@@ -128,11 +130,13 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
         <p>Preguntá lo que quieras sobre sustancias, mezclas y cuidados. Sin juicios, con información verificada.</p>
       </div>
       <div class="sheet">
+        <div class="askwrap">
         <button class="ask" id="ask" aria-expanded="false" aria-controls="sugs">¿No sabés qué preguntar? <span data-i="chevron_up"></span></button>
         <div class="sugs" id="sugs" hidden>
-          <button class="on" data-go="mdma-que-es">¿Qué es el MDMA y cuáles son sus efectos?</button>
-          <button data-soon>¿Con qué no se mezcla el MDMA?</button>
-          <button data-soon>¿Qué es un dosis test?</button>
+          <button class="sug" data-go="mdma-que-es"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="2" fill="#D3A8FF"/><path d="M28 24C28 26.2091 26.2091 28 24 28C21.7909 28 20 26.2091 20 24M28 24C28 21.7909 26.2091 20 24 20C21.7909 20 20 21.7909 20 24M28 24H20M13.168 18.832L18.832 13.168M20 16C20 18.2091 18.2091 20 16 20C13.7909 20 12 18.2091 12 16C12 13.7909 13.7909 12 16 12C18.2091 12 20 13.7909 20 16Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#390073"/></svg>¿Qué es el MDMA?</button>
+          <button class="sug" data-soon><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="2" fill="#A8E9FF"/><path d="M13.3333 18.3333C13.3333 17.5915 13.5583 16.867 13.9787 16.2558C14.399 15.6445 14.9949 15.1751 15.6877 14.9096C16.3804 14.6441 17.1374 14.5949 17.8586 14.7687C18.5798 14.9424 19.2314 15.3308 19.7273 15.8827C19.7622 15.92 19.8044 15.9498 19.8513 15.9701C19.8982 15.9905 19.9488 16.001 19.9999 16.001C20.051 16.001 20.1016 15.9905 20.1485 15.9701C20.1954 15.9498 20.2377 15.92 20.2726 15.8827C20.7669 15.3273 21.4186 14.9356 22.141 14.7597C22.8634 14.5839 23.6222 14.6322 24.3165 14.8983C25.0108 15.1644 25.6075 15.6356 26.0273 16.2493C26.4471 16.8629 26.6701 17.5898 26.6666 18.3333C26.6666 19.86 25.6666 21 24.6666 22L21.0053 25.542C20.881 25.6847 20.7279 25.7993 20.5559 25.8782C20.384 25.9571 20.1973 25.9986 20.0081 25.9997C19.8189 26.0009 19.6317 25.9619 19.4588 25.8851C19.2859 25.8084 19.1313 25.6957 19.0053 25.5547L15.3333 22C14.3333 21 13.3333 19.8667 13.3333 18.3333Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#003C50"/></svg>¿Qué hago si alguien se descompensa?</button>
+          <button class="sug" data-soon><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="2" fill="#FFA8A8"/><path d="M24.0001 19.3333H21.3334C21.1566 19.3333 20.987 19.4036 20.862 19.5286C20.737 19.6536 20.6667 19.8232 20.6667 20V23.3333C20.6667 23.5101 20.737 23.6797 20.862 23.8047C20.987 23.9297 21.1566 24 21.3334 24H24.0001M16.0001 16.6666V25.3333C16.0001 25.6869 16.1406 26.0261 16.3906 26.2761C16.6407 26.5262 16.9798 26.6666 17.3334 26.6666H22.6667C23.0204 26.6666 23.3595 26.5262 23.6096 26.2761C23.8596 26.0261 24.0001 25.6869 24.0001 25.3333V16.6666M15.3334 13.3333H24.6667C25.0349 13.3333 25.3334 13.6318 25.3334 14V16C25.3334 16.3682 25.0349 16.6666 24.6667 16.6666H15.3334C14.9652 16.6666 14.6667 16.3682 14.6667 16V14C14.6667 13.6318 14.9652 13.3333 15.3334 13.3333Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#530000"/></svg>¿Puedo mezclar remedios y drogas?</button>
+        </div>
         </div>
         <form class="search" id="search" role="search">
           <input id="q" type="search" placeholder="Preguntá lo que quieras" aria-label="Preguntá lo que quieras" autocomplete="off">
